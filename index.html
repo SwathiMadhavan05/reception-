@@ -14,6 +14,16 @@
   <meta property="og:image" content="assets/wedding-card.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#4b030f">
+  <link rel="preload" as="image" href="assets/envelope-flaps.jpg" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/wax-seal.png" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/hero-arch.jpg?v=2" fetchpriority="high">
+  <link rel="preload" as="font" type="font/woff" href="assets/gallient.woff" crossorigin>
+  <link rel="preload" as="image" href="assets/invite-bg.jpg">
+  <link rel="preload" as="image" href="assets/scratch-card.jpg">
+  <link rel="preload" as="image" href="assets/countdown-bg.jpg">
+  <link rel="preload" as="image" href="assets/families-bg.jpg">
+  <link rel="preload" as="image" href="assets/celebrations-bg.jpg">
+  <script>if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; window.scrollTo(0, 0);</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
@@ -75,7 +85,13 @@
 
     body.locked {
       overflow: hidden;
-      height: 100vh
+      height: 100vh;
+      height: 100dvh
+    }
+
+    body.locked:not(.env-opening) .wrap {
+      visibility: hidden;
+      pointer-events: none
     }
 
     img {
@@ -195,7 +211,7 @@
       inset: 0;
       z-index: 9000;
       overflow: hidden;
-      cursor: pointer;
+      cursor: default;
       background: transparent;
       transition: opacity .95s ease, transform .95s ease
     }
@@ -206,7 +222,14 @@
       max-width: 480px;
       height: 100%;
       margin: 0 auto;
-      overflow: hidden
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity .22s ease
+    }
+
+    #envelope.ready .env-stage,
+    #envelope.playing .env-stage {
+      opacity: 1
     }
 
     #envelope .env-3d {
@@ -221,7 +244,7 @@
     #envelope .env-flap {
       position: absolute;
       inset: 0;
-      background: url(assets/envelope-flaps.jpg) center center / cover no-repeat;
+      background: #3b050d url(assets/envelope-flaps.jpg) center center / cover no-repeat;
       pointer-events: none
     }
 
@@ -234,7 +257,11 @@
       opacity: 0
     }
 
-    #envelope .env-flap {
+    #envelope:not(.playing) .env-flap {
+      visibility: hidden
+    }
+
+    #envelope.playing .env-flap {
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       will-change: transform, opacity
@@ -295,6 +322,26 @@
       pointer-events: none;
       animation: sealPulse 2.4s ease-in-out infinite;
       transition: opacity .35s
+    }
+
+    #envelope .env-seal-hit {
+      position: absolute;
+      left: 51%;
+      top: 51.6%;
+      width: max(min(37vw, 178px), 20.8svh);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      transform: translate3d(-50%, -50%, 24px);
+      z-index: 10;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent
+    }
+
+    #envelope.playing .env-seal-hit {
+      pointer-events: none
     }
 
     @keyframes sealPulse {
@@ -1958,111 +2005,155 @@
       margin: 18px auto 0
     }
 
-    footer {
-      padding: 48px 26px 104px;
+    footer.lux-footer {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(54px, 14vw, 76px) 18px clamp(76px, 18vw, 96px);
       text-align: center;
-      background: var(--nero);
-      border-top: 1px solid var(--rule)
+      background: radial-gradient(ellipse 88% 78% at 50% 42%, #52040f 0%, #3a0209 54%, #210105 100%);
+      border-top: 1px solid rgba(198, 150, 65, .28);
+      overflow: hidden
     }
 
-    footer .names {
+    footer.lux-footer .foot-eyebrow-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: min(74%, 250px);
+      margin: 0 auto clamp(10px, 2.8vw, 16px)
+    }
+
+    footer.lux-footer .foot-eyebrow-row::before,
+    footer.lux-footer .foot-eyebrow-row::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(224, 184, 107, .72))
+    }
+
+    footer.lux-footer .foot-eyebrow-row::after {
+      background: linear-gradient(90deg, rgba(224, 184, 107, .72), transparent)
+    }
+
+    footer.lux-footer .foot-eyebrow {
+      font-family: var(--caps);
+      font-size: clamp(9.5px, 2.6vw, 12px);
+      letter-spacing: .34em;
+      color: #f0e4d6;
+      font-weight: 400;
+      text-transform: uppercase;
+      white-space: nowrap
+    }
+
+    footer.lux-footer .names {
+      font-family: 'Gallient', var(--serif);
+      font-weight: 400;
+      font-size: clamp(34px, 9.2vw, 48px);
+      line-height: 1.06;
+      color: #f5eae0;
+      margin: 0;
+      letter-spacing: .01em
+    }
+
+    footer.lux-footer .names em {
       font-family: var(--serif);
-      font-weight: 300;
-      font-size: 38px;
-      color: var(--ivory);
-      margin-top: 10px
-    }
-
-    footer .names em {
       font-style: italic;
-      color: var(--gold-l);
-      font-weight: 400
+      color: #e4b55b;
+      font-weight: 400;
+      margin: 0 .1em
     }
 
-    footer .tagline {
-      font-size: 16px;
+    footer.lux-footer .tagline {
+      font-family: var(--serif);
+      font-size: clamp(13.5px, 3.7vw, 17px);
       font-style: italic;
-      color: var(--cream);
-      opacity: .85;
-      margin-top: 6px
+      color: #eadccf;
+      opacity: .92;
+      margin-top: clamp(6px, 1.6vw, 10px);
+      line-height: 1.3
     }
 
-    .foot-social {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: .85rem;
-      margin-top: 1.8rem;
-      flex-wrap: wrap
-    }
-
-    .foot-social a,
-    .foot-social button {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      border: 1px solid var(--gold-dim);
+    .foot-star-div {
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--gold-l);
-      background: transparent;
-      cursor: pointer;
-      text-decoration: none;
-      transition: background .3s, color .3s, transform .25s
+      gap: 10px;
+      width: min(62%, 230px);
+      margin: clamp(14px, 3.6vw, 20px) auto clamp(16px, 4.2vw, 24px);
+      color: #e4b55b
     }
 
-    .foot-social a:hover,
-    .foot-social button:hover {
-      background: var(--gold);
-      color: var(--nero);
-      transform: translateY(-3px)
+    .foot-star-div::before,
+    .foot-star-div::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(224, 184, 107, .65))
     }
 
-    .foot-social svg {
-      width: 18px;
-      height: 18px
+    .foot-star-div::after {
+      background: linear-gradient(90deg, rgba(224, 184, 107, .65), transparent)
     }
 
-    .foot-tools {
+    .foot-actions {
       display: flex;
+      align-items: center;
       justify-content: center;
-      margin-top: 1.4rem
+      gap: clamp(8px, 2.5vw, 14px);
+      flex-wrap: nowrap;
+      max-width: 100%
     }
 
-    #cardDownloadBtn {
-      font-family: var(--caps);
-      font-size: 9.5px;
-      letter-spacing: .24em;
-      color: var(--gold-l);
-      text-decoration: none;
-      border: 1px solid var(--gold-dim);
-      border-radius: 30px;
-      padding: 10px 20px;
-      transition: background .3s, color .3s
-    }
-
-    #cardDownloadBtn:hover {
-      background: var(--gold);
-      color: var(--nero)
-    }
-
-    #pdfDownloadBtn {
-      background: none;
-      border: 0;
+    .foot-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(6px, 1.8vw, 10px);
+      background: rgba(28, 2, 6, .58);
+      border: 1px solid rgba(224, 180, 96, .68);
+      border-radius: 999px;
+      padding: clamp(9px, 2.4vw, 12px) clamp(12px, 3.4vw, 20px);
       cursor: pointer;
-      opacity: .7;
-      padding: 8px;
-      color: var(--gold-l)
+      text-decoration: none;
+      color: #f4e8da;
+      box-shadow: inset 0 1px 0 rgba(255, 224, 150, .25), inset 0 -1px 0 rgba(255, 224, 150, .12), 0 4px 16px rgba(0, 0, 0, .32);
+      -webkit-tap-highlight-color: transparent;
+      transition: background .25s ease, border-color .25s ease, transform .2s ease
     }
 
-    .foot-credit {
-      margin-top: 1.2rem;
+    .foot-pill:hover {
+      background: rgba(92, 10, 22, .85);
+      border-color: #ebc26e
+    }
+
+    .foot-pill:active {
+      transform: scale(.97)
+    }
+
+    .foot-pill-ico {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #e4b55b;
+      flex: 0 0 auto
+    }
+
+    .foot-pill-ico svg {
+      width: clamp(13px, 3.4vw, 16px);
+      height: clamp(13px, 3.4vw, 16px)
+    }
+
+    .foot-pill-lbl {
       font-family: var(--caps);
-      font-size: 9px;
-      letter-spacing: .2em;
-      color: var(--cream);
-      opacity: .7
+      font-size: clamp(7.6px, 2.15vw, 10px);
+      letter-spacing: .16em;
+      font-weight: 500;
+      color: #f4e8da;
+      white-space: nowrap
     }
 
     /* ═════════ MUSIC FAB + TOAST ═════════ */
@@ -2169,7 +2260,7 @@
 <body class="locked">
 
   <!-- ═════════ PHYSICAL ENVELOPE INTRO (Separate Antique Gold S & S Seal + Clean Maroon Flaps) ═════════ -->
-  <div id="envelope" class="no-pdf" role="button" tabindex="0" aria-label="Tap the seal to open the invitation">
+  <div id="envelope" class="no-pdf">
     <div class="env-stage">
       <div class="env-3d" aria-hidden="true">
         <div class="env-base"></div>
@@ -2177,11 +2268,12 @@
         <div class="env-flap env-top"></div>
         <div class="env-flap env-left"></div>
         <div class="env-flap env-right"></div>
-        <img class="env-seal-obj" src="assets/wax-seal.png" alt="">
+        <img class="env-seal-obj" src="assets/wax-seal.png" width="208" height="208" decoding="sync" fetchpriority="high" alt="">
       </div>
       <div class="env-seal-pulse" aria-hidden="true"></div>
       <div class="env-shade"></div>
       <div class="tap">TAP THE SEAL</div>
+      <button id="sealHit" class="env-seal-hit" type="button" aria-label="Tap the seal to open the invitation"></button>
     </div>
   </div>
 
@@ -2332,7 +2424,7 @@
 
     <!-- ═════════ SECTION 2: COUNTDOWN (3.jpg couple photo) ═════════ -->
     <section id="sec-2">
-      <img class="cd-bg" id="cdBg" src="assets/countdown-bg.jpg" alt="Sarath and Sivani" loading="lazy">
+      <img class="cd-bg" id="cdBg" src="assets/countdown-bg.jpg" alt="Sarath and Sivani" decoding="async">
       <p class="rv" id="cdHeading">We're getting married</p>
       <h2 class="pc-names rv">Sarath &amp; Sivani</h2>
       <div class="pc rv">
@@ -2466,71 +2558,37 @@
         <div class="ev-stack" id="eventList"></div>
       </div>
 
-      <div class="wishes-band" id="wishes">
-        <svg class="wish-lotus rv" width="28" height="18" viewBox="0 0 28 18" fill="none" stroke="currentColor"
-          stroke-width="1.25" aria-hidden="true">
-          <path d="M14 2C11.5 6 11.5 11 14 15C16.5 11 16.5 6 14 2Z" />
-          <path d="M14 15C9 14 5.5 10.5 4.5 5.5C8.5 6 11.5 9.5 14 15Z" />
-          <path d="M14 15C19 14 22.5 10.5 23.5 5.5C19.5 6 16.5 9.5 14 15Z" />
-        </svg>
-        <div class="wish-eyebrow rv"><span>LEAVE A BLESSING</span></div>
-        <h2 class="h-serif rv">Share Your Wishes<span class="wish-sub-script">for the Couple</span></h2>
-        <div id="wishCount">&nbsp;</div>
-        <div class="wish-form no-pdf">
-          <div class="wish-field">
-            <svg class="wish-field-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="1.6" aria-hidden="true">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6" />
-            </svg>
-            <input class="input" id="wisherName" maxlength="40" placeholder="Your name">
-          </div>
-          <div class="wish-field">
-            <svg class="wish-field-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="1.6" aria-hidden="true">
-              <path d="M12 20h9" />
-              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-            </svg>
-            <textarea class="textarea" id="wisherMsg" maxlength="400" placeholder="Write your wish..."></textarea>
-          </div>
-          <button class="wfl-submit" type="button" onclick="sendWish()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M22 2L11 13" />
-              <path d="M22 2L15 22l-4-9-9-4Z" />
-            </svg>
-            SEND BLESSINGS
-          </button>
-        </div>
-        <div class="wish-heart-div rv" aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path
-              d="M12 21s-7-4.5-9.5-9C.5 8 3 4 7 4c2.2 0 4 1.3 5 3 1-1.7 2.8-3 5-3 4 0 6.5 4 4.5 8-2.5 4.5-9.5 9-9.5 9z" />
-          </svg>
-        </div>
-        <div id="wgrid"></div>
-        <button class="pill no-pdf" id="wishMore" type="button" onclick="showMoreWishes()">LOAD MORE</button>
-      </div>
-
-      <footer>
-        <div class="eyebrow">With love</div>
+      <footer class="lux-footer">
+        <div class="foot-eyebrow-row"><span class="foot-eyebrow">REGARDS</span></div>
         <div class="names">Sarath <em>&amp;</em> Sivani</div>
-        <div class="tagline">Presents in blessings only · Family &amp; Friends</div>
-        <div class="foot-social">
-          <button type="button" onclick="shareInvite()" aria-label="Share Invitation" title="Share Invitation">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-              stroke-linejoin="round">
-              <circle cx="18" cy="5" r="3" />
-              <circle cx="6" cy="12" r="3" />
-              <circle cx="18" cy="19" r="3" />
-              <path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98" />
-            </svg>
-          </button>
+        <div class="tagline">Together with our beloved family &amp; friends</div>
+        <div class="foot-star-div" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l2.8 8.2L23 12l-8.2 2.8L12 23l-2.8-8.2L1 12l8.2-2.8z"/></svg>
         </div>
-        <div class="foot-tools no-pdf">
-          <a id="cardDownloadBtn" class="no-pdf" href="assets/wedding-card.jpg"
-            download="Sarath-and-Sivani-Wedding-Card.jpg" onclick="cardDownloadHint()" target="_blank"
-            rel="noopener">&darr; SAVE THE WEDDING CARD</a>
+        <div class="foot-actions">
+          <a id="cardDownloadBtn" class="foot-pill no-pdf" href="assets/wedding-card.jpg?v=2"
+            download="Sarath-and-Sivani-Wedding-Card.jpg" onclick="cardDownloadHint()">
+            <span class="foot-pill-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 4v10"/>
+                <path d="M8 10l4 4 4-4"/>
+                <path d="M5 17v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2"/>
+              </svg>
+            </span>
+            <span class="foot-pill-lbl">SAVE THE WEDDING CARD</span>
+          </a>
+          <button id="shareBtn" class="foot-pill no-pdf" type="button" onclick="shareInvite()" aria-label="Share Invitation">
+            <span class="foot-pill-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="17.5" cy="5.5" r="2.3"/>
+                <circle cx="6.5" cy="12" r="2.3"/>
+                <circle cx="17.5" cy="18.5" r="2.3"/>
+                <line x1="8.6" y1="13.2" x2="15.4" y2="17.3"/>
+                <line x1="15.4" y1="6.7" x2="8.6" y2="10.8"/>
+              </svg>
+            </span>
+            <span class="foot-pill-lbl">SHARE</span>
+          </button>
         </div>
       </footer>
     </section>
@@ -2553,7 +2611,6 @@
     const WEDDING_ISO = "2027-01-09T11:00:00+05:30";
     const BGM_DEFAULT = "assets/bgm.m4a?v=6";
     const PDF_FILENAME = "Sarath-and-Sivani-Wedding-Invitation";
-    const WISH_STORAGE = "sarath_sivani_wishes_v1";
 
     /* ═══════════ helpers ═══════════ */
     const $ = s => document.querySelector(s);
@@ -2579,12 +2636,32 @@
       if (window.startAutoScroll) startAutoScroll();
       const env = $('#envelope');
       if (env.classList.contains('playing')) return;
-      env.classList.add('playing');
+      document.body.classList.add('env-opening');
+      env.classList.add('ready', 'playing');
       bgmStart();
       setTimeout(finishLanding, 5350);
     }
-    $('#envelope').addEventListener('click', openInvite);
-    $('#envelope').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openInvite(); });
+    $('#sealHit').addEventListener('click', openInvite);
+
+    (function preloadAllAtOnce() {
+      function warm(src) {
+        return new Promise(res => {
+          const im = new Image();
+          im.onload = im.onerror = () => {
+            if (im.decode) im.decode().then(res, res); else res();
+          };
+          im.src = src;
+        });
+      }
+      const envReady = Promise.all([
+        warm('assets/envelope-flaps.jpg'),
+        warm('assets/wax-seal.png'),
+        (document.fonts && document.fonts.ready) ? document.fonts.ready.catch(() => {}) : Promise.resolve()
+      ]);
+      const cap = new Promise(res => setTimeout(res, 900));
+      Promise.race([envReady, cap]).then(() => { $('#envelope').classList.add('ready'); });
+      ['assets/hero-arch.jpg?v=2', 'assets/invite-bg.jpg', 'assets/scratch-card.jpg', 'assets/countdown-bg.jpg', 'assets/families-bg.jpg', 'assets/celebrations-bg.jpg'].forEach(warm);
+    })();
 
     /* ═══════════ HYPERREALISTIC FLOWER SHOWER ENGINE (on Pull String) ═══════════ */
     const flowerEngine = (function () {
@@ -3018,7 +3095,7 @@
     /* ═════════ BGM (seamless crossfaded loop with fade-in & fade-out + iOS unlock) ═════════ */
     const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
     const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>';
-    const _SILENT_WAV = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+    const _SILENT_WAV = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
     const _bgmAudio = $('#bgmAudio');
     let _bgmCtx = null, _bgmGain = null, _bgmBuf = null, _bgmRaw = null, _bgmDecoding = false, _bgmKeepAlive = null;
     let _bgmPlaying = false, _bgmFallback = false, _bgmResume = false;
@@ -3029,7 +3106,7 @@
       _bgmRaw = fetch(BGM_DEFAULT).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
       return _bgmRaw;
     }
-    window.addEventListener('load', () => { setTimeout(() => { _bgmPrefetch().catch(() => { _bgmRaw = null; }); }, 150); });
+    _bgmPrefetch().catch(() => { _bgmRaw = null; });
 
     function _bgmIcon() {
       const paused = _bgmFallback ? _bgmAudio.paused : !_bgmPlaying;
@@ -3175,74 +3252,38 @@
       }
     });
 
-    /* ═════════ Wishes (localStorage) ═════════ */
-    let wishCache = [], wishShown = 0; const PAGE_SIZE = 6;
-    function loadWishStore() {
-      try { return JSON.parse(localStorage.getItem(WISH_STORAGE) || '[]'); } catch (e) { return []; }
-    }
-    function saveWishStore(arr) {
-      try { localStorage.setItem(WISH_STORAGE, JSON.stringify(arr)); } catch (e) { }
-    }
-    function buildWishEl(w) {
-      const d = document.createElement('div'); d.className = 'wish'; d.dataset.key = w.key;
-      const b = document.createElement('b'); b.textContent = w.name || 'Guest';
-      const p = document.createElement('p'); p.textContent = w.msg || '';
-      const m = document.createElement('div'); m.className = 'meta';
-      const t = document.createElement('span'); t.textContent = w.time || '';
-      const h = document.createElement('button'); h.className = 'heart'; h.type = 'button';
-      h.textContent = '♥ ' + (w.likes || 0);
-      h.onclick = () => {
-        let liked = false; try { liked = localStorage.getItem('liked_' + w.key) === '1'; } catch (e) { }
-        if (liked) return;
-        w.likes = (w.likes || 0) + 1;
-        const all = loadWishStore().map(item => item.key === w.key ? w : item);
-        saveWishStore(all);
-        try { localStorage.setItem('liked_' + w.key, '1'); } catch (e) { }
-        h.textContent = '♥ ' + w.likes;
-      };
-      m.append(t, h); d.append(b, p, m);
-      return d;
-    }
-    function fetchWishes() {
-      wishCache = loadWishStore();
-      const total = wishCache.length;
-      $('#wishCount').textContent = total ? total + (total === 1 ? ' WISH & BLESSING' : ' WISHES & BLESSINGS') : '';
-      const g = $('#wgrid'); g.innerHTML = ''; wishShown = 0;
-      showMoreWishes();
-    }
-    function showMoreWishes() {
-      wishCache.slice(wishShown, wishShown + PAGE_SIZE).forEach(w => { $('#wgrid').appendChild(buildWishEl(w)); });
-      wishShown += Math.min(PAGE_SIZE, wishCache.length - wishShown);
-      $('#wishMore').style.display = wishShown < wishCache.length ? 'block' : 'none';
-    }
-    function sendWish() {
-      const name = $('#wisherName').value.trim(), msg = $('#wisherMsg').value.trim();
-      if (!name || !msg) { toast('Please add your name and a wish', true); return; }
-      const data = {
-        key: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        name: name.slice(0, 40),
-        msg: msg.slice(0, 400),
-        time: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
-        likes: 0
-      };
-      const arr = loadWishStore();
-      arr.unshift(data);
-      saveWishStore(arr);
-      $('#wisherMsg').value = '';
-      toast('Your blessing has been sent 🤍');
-      fetchWishes();
-    }
-    fetchWishes();
-
     /* ═════════ Share + Card + PDF ═════════ */
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, 99999);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        toast(ok ? 'Invitation link copied 🤍' : 'Copy link from address bar to share');
+      } catch (e) { toast('Copy link from address bar to share'); }
+    }
+    function copyInviteLink() {
+      const url = location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url)
+          .then(() => toast('Invitation link copied 🤍'))
+          .catch(() => fallbackCopy(url));
+      } else {
+        fallbackCopy(url);
+      }
+    }
     function shareInvite() {
       const text = 'Sarath & Sivani Wedding Invitation — Saturday, 09 January 2027';
       if (navigator.share) {
-        navigator.share({ title: 'Sarath & Sivani · Wedding Invitation', text: text, url: location.href }).catch(() => { });
-      } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(location.href).then(() => toast('Invitation link copied 🤍')).catch(() => toast('Share this link with family & friends'));
+        navigator.share({ title: 'Sarath & Sivani · Wedding Invitation', text: text, url: location.href })
+          .catch(err => { if (!err || err.name !== 'AbortError') copyInviteLink(); });
       } else {
-        toast('Share this invitation with family & friends');
+        copyInviteLink();
       }
     }
     function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
